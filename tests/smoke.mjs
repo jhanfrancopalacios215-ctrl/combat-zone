@@ -1,4 +1,4 @@
-// Pruebas automáticas de COMBAT ZONE 9.0 (Playwright + Chromium sin pantalla).
+// Pruebas automáticas de COMBAT ZONE 11.0 (Playwright + Chromium sin pantalla).
 // Se ejecutan con: node tests/smoke.mjs  (desde la raíz del repositorio)
 import { chromium, devices } from 'playwright';
 import assert from 'node:assert/strict';
@@ -8,7 +8,7 @@ import path from 'node:path';
 import { spawn } from 'node:child_process';
 
 const root = process.cwd();
-const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png' };
+const mime = { '.jpg': 'image/jpeg', '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.glb': 'model/gltf-binary', '.png': 'image/png' };
 const server = http.createServer((req, res) => {
   const pathname = decodeURIComponent(new URL(req.url, 'http://localhost').pathname);
   const file = path.resolve(root, pathname === '/' ? 'index.html' : '.' + pathname);
@@ -52,13 +52,22 @@ try {
   const cz = (expr, arg) => page.evaluate(expr, arg);
 
   // --- Carga y menús ---
-  check('01 título de la página', await page.title() === 'COMBAT ZONE 9.0 — Operación Distrito Gris');
-  check('02 versión 9.0 expuesta', await cz(() => window.__cz.version === '9.0'));
+  check('01 título de la página', await page.title() === 'COMBAT ZONE 11.0 — Operación Distrito Gris');
+  check('02 versión 11.0 expuesta', await cz(() => window.__cz.version === '11.0'));
   check('02a el menú muestra el reto de hoy', (await page.locator('#dailyLine').innerText()).includes('RETO DE HOY'));
   await page.waitForSelector('#mainMenu:not(.hidden)', { timeout: 5000 });
   check('03 menú principal visible tras la carga', await page.locator('#mainMenu').isVisible() && !(await page.locator('#loading').isVisible()));
   check('04 botones del menú principal', await page.locator('#btnPlay').count() === 1 && await page.locator('#btnSettings').count() === 1 && await page.locator('#btnControls').count() === 1);
   check('05 un solo lienzo 3D', await page.locator('canvas#view').count() === 1);
+  check('05a selector de dificultad con 4 niveles (Soldado por defecto)', await page.locator('[data-diff]').count() === 4 && await cz(() => window.__cz.diff === 'soldado') && await page.locator('[data-diff="soldado"].on').count() === 1);
+  await page.click('[data-diff="elite"]');
+  check('05b Élite: enemigos más duros y se guarda', await cz(() => window.__cz.diff === 'elite' && JSON.parse(localStorage.getItem('cz8-settings')).diff === 'elite' && window.__cz.unitInfo().every(u => u.maxHp === 5)) && (await page.locator('#diffDesc').innerText()).includes('×2.2'));
+  await page.click('[data-diff="recluta"]');
+  check('05c Recluta: enemigos más débiles', await cz(() => window.__cz.diff === 'recluta' && window.__cz.unitInfo().every(u => u.maxHp === 2)));
+  await page.click('[data-diff="soldado"]');
+  check('05d volver a Soldado', await cz(() => window.__cz.diff === 'soldado' && window.__cz.unitInfo().every(u => u.maxHp === 3)));
+  check('05e personajes animados cargados con cajas de impacto en los huesos', await until(page, () => window.__cz.charsReady && window.__cz.models === 8 && window.__cz.unitInfo().every(u => u.hit === 12 && u.anim), null, 20000));
+  check('05f texturas PBR del suelo cargadas', await cz(() => window.__cz.texLoaded === 3));
   await page.click('#btnControls');
   check('06 pantalla de controles', await page.locator('#controlsMenu').isVisible() && (await page.locator('#controlsMenu').innerText()).includes('Agacharse'));
   await page.click('#controlsMenu [data-back]');
@@ -152,7 +161,7 @@ try {
   await page.click('#btnPublish');
   check('48f publicar en la clasificación da tu puesto', await until(page, () => document.querySelector('#pubStatus').textContent.includes('Puesto'), null, 15000));
   await page.click('#btnResBoard');
-  check('48g la tabla mundial muestra tu puntuación', await until(page, () => document.querySelectorAll('#boardList .row.me').length === 1, null, 15000));
+  check('48g la tabla mundial muestra tu puntuación y dificultad', await until(page, () => document.querySelectorAll('#boardList .row.me').length === 1 && document.querySelector('#boardList .row.me').textContent.includes('Soldado'), null, 15000));
   await page.click('[data-period="today"]');
   check('48h la tabla de hoy funciona', await until(page, () => document.querySelectorAll('#boardList .row').length >= 1, null, 15000));
   await page.click('#btnBoardBack');

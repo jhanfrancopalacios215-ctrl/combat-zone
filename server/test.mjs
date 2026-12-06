@@ -27,6 +27,8 @@ try {
   ok('S7 tabla ordenada y un récord por nombre', j.scores.length === 2 && j.scores[0].name === 'Ana' && j.scores[1].score === 900);
   j = await (await fetch(base + `/api/scores?period=today&day=${day}`)).json();
   ok('S8 tabla de hoy', j.period === 'today' && j.scores.length === 2);
+  ok('S8b dificultad: élite permite más puntos y se guarda', (await post({ ...good, name: 'Elite', score: 3000, diff: 'elite' })).status === 200 && (await (await fetch(base + '/api/scores?period=all')).json()).scores.find(x => x.name === 'Elite')?.diff === 'elite');
+  ok('S8c dificultad desconocida rechazada', (await post({ ...good, name: 'Rara', diff: 'dios' })).status === 400);
   for (let i = 0; i < 6; i++) await post({ ...good, name: 'Spam' + i });
   ok('S9 limita los envíos repetidos', (await post({ ...good, name: 'Spam9' })).status === 429);
   // --- salas del cooperativo ---

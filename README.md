@@ -1,9 +1,18 @@
-# COMBAT ZONE 9.0
+# COMBAT ZONE 11.0
 Shooter 3D en primera persona para navegador, hecho con Three.js en un solo `index.html`.
 
 ## Mapas
 - **Distrito Gris:** calle urbana con rascacielos.
 - **Centro de Lima:** fachadas coloniales de colores con balcones de cajón, combis, mototaxis, carretillas de fruta, cables cruzando la calle, la iglesia al fondo, cielo gris y garúa.
+
+## Dificultad
+Se elige en el menú y se guarda en el navegador:
+- **Recluta:** los enemigos fallan más, pegan menos y aguantan menos; te curas solo hasta 100. Puntos ×0,6.
+- **Soldado:** la experiencia equilibrada; te curas solo hasta 40. Puntos ×1.
+- **Veterano:** enemigos más duros, rápidos y certeros, más por oleada; sin curación automática. Puntos ×1,5.
+- **Élite:** sin perdón. Puntos ×2,2.
+
+En cooperativo manda la dificultad del anfitrión. La clasificación muestra con qué dificultad se hizo cada puntuación.
 
 ## Cómo se juega
 1. **Distrito Gris:** limpia la calle de 8 hostiles. Cada baja sube tu nivel de búsqueda y llega la policía.
@@ -37,6 +46,9 @@ Sensibilidad, volumen, campo de visión, calidad gráfica (automática, baja, me
 ## Técnica
 - Three.js 0.160 desde jsDelivr. Necesita conexión a internet.
 - Los modelos (edificios, coches y árboles Kenney CC0 con texturas, y las 8 armas) van incluidos dentro de `index.html`.
-- Sin sombras reales y con escala de render automática para PCs de gama baja.
+- Personajes animados (correr, disparar, recibir impactos, morir) del *Toon Shooter Game Kit* de Quaternius (CC0), en `media/chars/`. Los impactos se calculan con cajas pegadas a los huesos. Si no cargan, se usan los soldados simples.
+- Texturas PBR del suelo (asfalto, aceras, hormigón) de Poly Haven (CC0), en `media/tex/`.
+- Gráficos 11.0: cielo con nubes en movimiento, reflejos del cielo en las armas, brazos en primera persona, luz de contorno en los personajes, fogonazos en estrella, trazadoras gruesas, humo en disparos, impactos y explosiones, y onda expansiva.
+- Calidad Baja: sin efectos extra. Media: tono de cine, antialiasing y viñeta. Alta: además brillo (bloom) y sombras reales. La calidad automática nunca activa las sombras, y la escala de render se ajusta sola según los FPS.
 - Pruebas: `node tests/smoke.mjs` (Playwright). El workflow las ejecuta antes de publicar en GitHub Pages.
 - El workflow todavía extrae `COMBAT_ZONE_6_6_RECONSTRUIDO.zip`, pero la versión 8.0 ya no necesita esos modelos.

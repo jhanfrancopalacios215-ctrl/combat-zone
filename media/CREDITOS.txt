@@ -1,0 +1,3 @@
+Recursos de terceros usados por COMBAT ZONE (todos CC0, dominio público):
+- chars/*.glb: "Toon Shooter Game Kit" de Quaternius (https://quaternius.com). Recortados: un arma por personaje y solo las animaciones que usa el juego.
+- tex/*.jpg: texturas de Poly Haven (https://polyhaven.com): asphalt_02, square_concrete_pavers, concrete_floor_worn_001 (difusa 1k y normal a 512 px).
